@@ -1,0 +1,50 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: 22
+          script: |
+            set -e
+
+            APP_DIR="/opt/nextjs-e88"
+
+            # Clone if first time, otherwise pull
+            if [ ! -d "$APP_DIR" ]; then
+              git clone https://github.com/shellclub/nextjs-e88.git "$APP_DIR"
+            fi
+
+            cd "$APP_DIR"
+
+            # Pull latest changes
+            git fetch origin main
+            git reset --hard origin/main
+
+            # Create .env if not exists
+            if [ ! -f .env ]; then
+              cp .env.example .env
+              echo "⚠️  Created .env from .env.example — please update with real values!"
+            fi
+
+            # Build and restart containers
+            docker compose down
+            docker compose up --build -d
+
+            # Clean up old images
+            docker image prune -f
+
+            echo "✅ Deployment complete!"
+            echo "🌐 App running at http://119.59.99.242:3002"

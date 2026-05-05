@@ -27,7 +27,7 @@ services:
         AUTH_SECRET: ${AUTH_SECRET:-please-change-me-use-openssl-rand-base64-32}
     restart: unless-stopped
     ports:
-      - "${WEB_PORT:-3001}:3000"
+      - "${WEB_PORT:-3002}:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-e88}:${POSTGRES_PASSWORD:-e88_dev_password}@db:5432/${POSTGRES_DB:-e88}?schema=public
       AUTH_SECRET: ${AUTH_SECRET:-please-change-me-use-openssl-rand-base64-32}
