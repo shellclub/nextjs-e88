@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-e88}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-e88_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-e88}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # ไม่เปิดพอร์ตออกโฮสต์โดยค่าเริ่มต้น (หลีกเลี่ยงชนกับ Postgres บนเครื่อง)
+    # ต้องการเชื่อมจากเครื่อง host (เช่น Prisma Studio) ให้ uncomment:
+    # ports:
+    #   - "${POSTGRES_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DATABASE_URL: postgresql://${POSTGRES_USER:-e88}:${POSTGRES_PASSWORD:-e88_dev_password}@db:5432/${POSTGRES_DB:-e88}?schema=public
+        AUTH_SECRET: ${AUTH_SECRET:-please-change-me-use-openssl-rand-base64-32}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3001}:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-e88}:${POSTGRES_PASSWORD:-e88_dev_password}@db:5432/${POSTGRES_DB:-e88}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-please-change-me-use-openssl-rand-base64-32}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3001}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
