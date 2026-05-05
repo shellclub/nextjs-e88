@@ -19,10 +19,7 @@ ARG AUTH_SECRET=build-time-only-change-in-compose
 ENV AUTH_SECRET=$AUTH_SECRET
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# Ensure DNS resolution works for Google Fonts during build
-RUN echo "nameserver 8.8.8.8" > /etc/resolv.conf && \
-    echo "nameserver 8.8.4.4" >> /etc/resolv.conf && \
-    npx prisma generate && npm run build
+RUN npx prisma generate && npm run build
 
 FROM base AS runner
 ENV NODE_ENV=production

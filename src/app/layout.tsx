@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Thai } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SessionProvider } from "@/components/session-provider";
 import { FloatingRail } from "@/components/floating-rail";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
-const notoThai = Noto_Sans_Thai({
-  subsets: ["thai", "latin"],
+const notoThai = localFont({
+  src: [
+    { path: "../../public/fonts/NotoSansThai-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../../public/fonts/NotoSansThai-Medium.ttf", weight: "500", style: "normal" },
+    { path: "../../public/fonts/NotoSansThai-SemiBold.ttf", weight: "600", style: "normal" },
+    { path: "../../public/fonts/NotoSansThai-Bold.ttf", weight: "700", style: "normal" },
+  ],
   variable: "--font-noto-thai",
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
